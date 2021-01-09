@@ -113,6 +113,16 @@ Then, when you're done and you've constructed `ndata` to be sent downstream,
 
 You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
 
+**Upcoming change note:** `notify` will soon take the action and history as arguments,
+instead of relying on the developer to add them to the input `ndata`, e.g.,
+
+    self.notify(action_verb, tuple(hlist), ndata)
+
+The history can
+be given as `None`, to indicate that `notify` should simply append to whatever history
+is in the `ndata` input (this would be appropriate if the node was a simple link in
+a chain of nodes).
+
 ### Unit tests
 
 With unit tests, you can construct contrived tests of your plugin by itself.  This is better done in isolation,
