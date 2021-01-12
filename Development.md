@@ -91,37 +91,27 @@ Here I've called it `ndata`.  Then check to see if there's any valid data with w
 in which case the action for the next plugin will be `alert`.  If all the data for this plugin has
 been revoked, then one can pass `revoke` to the next plugin.
 
-At the same time, we start constructing the prior history.  Since most plugins will combine the results of
-previous plugins, the history will take the form of a nested tuple.  (Don't add the name of your pluging;
+Remember to check the data from each source is valid before you use it.
+
+To notify the downstream plugins, you need an `action_verb` (usually `alert` or `revoke`), a history,
+and `ndata`.  Since most plugins will combine the results of
+previous plugins, the history will take the form of a nested tuple.  (Don't add the name of your plugin;
 that will be done when you call the `notify` method to transmit your results to downstream plugins.)
 
-    ndata = {}
     hlist = []
     for k in self.map:
       v = self.map[k]
       if v['valid']:
         hlist.append(v['history'])
-    ndata['action'] = 'revoke' if len(hlist) == 0 else `alert'
-    ndata['history'] = tuple(hlist)
-
-Now that the bookkeeping is done, you can proceed with your calculation.
-Remember to check the data from each source is valid before you use it.
-Then, when you're done and you've constructed `ndata` to be sent downstream,
 
     # notify
-    self.notify(ndata)
+    self.notify(action_verb, tuple(hist), ndata)
+
+(You can also copy the history from the input data into `ndata`, and then pass in `None` in
+place of the history tuple. `notify()` will then append the current plugin name to the
+history in `ndata`. But this is prone to error, so this feature will probably disappear soon.)
 
 You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
-
-**Upcoming change note:** `notify` will soon take the action and history as arguments,
-instead of relying on the developer to add them to the input `ndata`, e.g.,
-
-    self.notify(action_verb, tuple(hlist), ndata)
-
-The history can
-be given as `None`, to indicate that `notify` should simply append to whatever history
-is in the `ndata` input (this would be appropriate if the node was a simple link in
-a chain of nodes).
 
 ### Unit tests
 
