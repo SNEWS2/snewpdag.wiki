@@ -38,11 +38,14 @@ Instead, develop your code in a branch.  When you're ready to push your commits,
 The plugin derives from the `Node` class.
 
 If your plugin takes arguments on construction, define them in the `__init__` method, and then forward the rest of the
-keyword arguments to the parent initializer.
+keyword arguments to the parent initializer.  In the example below, `myarg` is a required argument, while `optarg` is
+an optional argument.
 
     class MyPlugin(Node):
       def __init__(self, myarg, **kwargs):
         self.myarg = myarg
+        if 'optarg' in kwargs:
+          self.optarg = kwargs.pop('optarg')
         self.map = {}
         super().__init__(**kwargs)
 
@@ -51,7 +54,38 @@ The reason this is useful is because alerts typically come from one experiment, 
 data of more than one.  So an alert will trigger re-calculation based on the updated information from the
 alerting experiment, which will of course still depend on data previously sent by the other experiments.
 
+### The actions
+
+There are four normal actions, and a fifth one for handling custom (or undefined) actions:
+* **alert**:  this is for handling an individual experiment sending new information.
+* **revoke**:  this is for handling an individual experiment revoking its previous information.
+* **reset**:  this is for revoking all experiments' data.  This is used when running MC trials, with a reset clearing the data associated with a single pseudo-experiment.
+* **report**:  this prompts accumulating plugins to produce a summary or plot.  Like `reset`, this is to be used in MC trials.
+* **other**:  this handles actions which aren't any of the above four.  By default, it prints an error message.
+To implement an action, override the method in your plugin.  Each method takes the data payload as an argument:
+
+    def alert(self, data):
+
+The return value of the action method determines what happens next.  If you return `False` (or nothing at all), the action is "consumed" by the plugin, i.e., it doesn't notify any downstream nodes.
+
+If you return `True`, downstream plugins are notified using the same action verb.  The `history` field if the payload is also updated by appending the name of your plugin.  A (shallow) copy of the payload is also saved in `self.last_data`.
+
+You can also return a modified payload, in which case downstream plugins are notified using that payload.  If the payload omits the `action` field, the current action verb will be inserted.  The history will also be updated by appending the name of your plugin to whatever history is already recorded in the payload.  This is useful if your plugin combines data from multiple inputs, as you should save the history as a tuple of input histories.  As in the case for `True`, a shallow copy of the payload is saved in `self.last_data`.
+
+Note on payloads:  the payload takes the form of a python dictionary.  The action methods described here are called with their own, individual shallow copy of the payload.  You can then modify the contents in the payload and use it to notify downstream plugins, without affecting the payloads of plugins which aren't downstream (if the copy wasn't made, modifications you make may then show up in the payloads of plugins which aren't downstream, such as those observing the same upstream plugin but which happen to be executed later; the order of execution of these sibling plugins isn't guaranteed).
+
+The other benefit of the shallow copy is that only references to constituent objects are copied, so if one of your dictionary elements contains a long list, the shallow copy only copies the reference to the list rather than the whole list itself.  This saves memory and time.  _However_, this also means that any mutable elements _can be modified_ underneath the payload, and these changes would be reflected in the payloads of subsequent (but not necessarily downstream) plugins.  For reference, the mutable types in python are `list`, `dict`, `set`, and `byte array`.  (This problem doesn't exist for immutable types like basic types, strings, and tuples.)  On the other hand, there is little need to change these payload elements, so it's probably best to just leave them alone.  Instead, do your calculations and just add to the payload.
+
+Be careful to check the validity of the data in the payload before you use it.
+
+You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
+
+
+
 ### The update() method
+
+Note:  this section describes the general `update` method, which is more finicky and requires the developer to
+handle more details.  It may be deprecated.  It's easier and preferred to use the individual action methods, described above.
 
 The main work of the plugin is done in the `update` method.  The signature is `update(self, data)`, where `data` is a
 dictionary which contains the data with which to update the calculation.
