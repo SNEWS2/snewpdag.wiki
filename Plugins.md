@@ -68,24 +68,3 @@ No requirements.
 
 ### BinnedAccumulator
 
-
-
-
-## Renderer plugins
-
-### Histogram1D
-
-### TimeProfile
-
-
-
-## Generator plugins
-
-### TimeDistSource
-
-### TimeDist
-
-### TimeSeries
-
-
-
