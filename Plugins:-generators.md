@@ -17,7 +17,7 @@ This is the base class of `TimeDist` and `TimeSeries`.
 
 `filetype` can take the following values:
 * `tn`: a two-column csv file of time (low edge of bin) and number of events in that bin.  The last bin is not used for generation so it can serve as the high edge of the time window.
-* json`: a json (soon to be python-formatted) dictionary.  The distribution is specified with the following elements:
+* json`: a python-formatted dictionary.  The distribution is specified with the following elements:
   |field|type|description|
   |-----|----|-----------|
   |`n`|list(float)|number of events in each bin|
@@ -41,8 +41,8 @@ No additional input required.  (No delay can be applied by this plugin; see Time
 On alert, the following will be added to the payload:
 |field|type|description|
 |-----|----|-----------|
-|`t`|list(float)|low edges of time bins|
-|`n`|list(float)|bin contents|
+|`t`|numpy.array|low edges of time bins|
+|`n`|numpy.array|bin contents|
 
 `t` will have one more element than `n`, with the last element indicating the ending time.
 
@@ -71,11 +71,10 @@ In addition to those of `TimeDistSource`:
 
 ### Input
 
-Planned:
 |field|type|description|
 |-----|----|-----------|
 |`tdelay`|float|delay to be added to generated events|
-|`times`|tuple(list)|(optional) list of previously generated event times|
+|`times`|numpy.array|(optional) list of previously generated event times|
 
 (The time units are whatever the input distribution uses.  Generally we expect the time unit to be seconds.)
 
@@ -83,7 +82,7 @@ Planned:
 
 |field|type|description|
 |-----|----|-----------|
-|`times`|tuple(list)|list of event times|
+|`times`|numpy.array|list of event times|
 
 This plugin will add to the existing tuple of event times.  If no tuple existed before, a new one will be created.  In this way, generators of different signals and backgrounds can be added by stringing them together.
 
