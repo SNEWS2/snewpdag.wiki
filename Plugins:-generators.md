@@ -67,7 +67,7 @@ This plugin sub-classes `TimeDistSource`.  It uses the time distribution from `T
 In addition to those of `TimeDistSource`:
 |field|type|description|
 |-----|----|-----------|
-|`mean`|float|mean number of events to generate for each alert|
+|`mean`|float|mean number of expected background events to be generated on top of the signal|
 
 ### Input
 
