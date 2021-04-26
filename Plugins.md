@@ -37,6 +37,6 @@ By default, `alert`, `revoke`, `reset`, and `report` actions are simply passed a
 
 It's sometimes useful to find out which source (i.e., a plugin being observed) is the origin of the current action, and to assign each source a unique integer identifier.  For this purpose, `Node` includes the utility method `watch_index()`.
 
-If `watch_index()` is called without an argument, it uses the node last named in the payload's history.  It finds the name in the list of observables, and returns the index.  If the node is observing N other nodes, the return value will lie between 0 and N-1, inclusive.
+If `watch_index()` is called without an argument, it uses the node last named in the payload's history.  It finds the name in the list of observables, and returns the index.  If the node is observing N other nodes, the return value will lie between 0 and N-1, inclusive.  (This method only works if you use the usual action methods, rather than overriding `update()`.  If you override `update()`, you will need to call `watch_index()` with an argument, as below.)
 
 If `watch_index(source)` is invoked with a string, it will return the index of the node with the name in `source`.
