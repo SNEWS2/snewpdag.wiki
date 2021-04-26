@@ -65,6 +65,7 @@ There are four normal actions, and a fifth one for handling custom (or undefined
 To implement an action, override the method in your plugin.  Each method takes the data payload as an argument:
 
     def alert(self, data):
+      logging.info("{0}: alert called".format(self.name))
 
 The return value of the action method determines what happens next.  If you return `False` (or nothing at all), the action is "consumed" by the plugin, i.e., it doesn't notify any downstream nodes.
 
