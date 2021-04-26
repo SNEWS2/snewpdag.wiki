@@ -1,11 +1,11 @@
-# Development
+How to write a plugin.
+
+# pyenv
 
 snewpdag had its initial development in python 3.8.2.
 
 It's recommended to use a virtual environment.  External packages (which can usually be installed using `pip`) include `numpy`
 and `healpy`.  These should pull in `scipy` and `matplotlib` as well.
-
-## pyenv
 
 See [this primer on python virtual environments](https://realpython.com/python-virtual-environments-a-primer/) for information on virtual environments and how to install pyenv.  Once you have it set up, install the python version with `pyenv install 3.8.2`.  Then go to the parent directory for what you plan to be your development directory (here assumed to be `snewpdag`) and
 
@@ -18,22 +18,22 @@ You can replace `snewpdag-venv` with `snewpdag`, since it's all right for the th
 
 From here on, when you `cd` into the directory, it'll activate the virtual environment for you.  And when you leave the directory, it'll deactivate it for you.
 
-## Branches
+# Branches
 
 Like other SNEWS repositories, forking is not permitted.
 
 Instead, develop your code in a branch.  When you're ready to push your commits, push it to the branch.  Then make a pull request.
 
-## How to make a plugin
+# How to make a plugin
 
-### Useful imports
+## Useful imports
 
     import logging
     import numpy as np
     import healpy as hp
     from snewpdag.dag import Node
 
-### Define your class
+## Define your class
 
 The plugin derives from the `Node` class.
 
@@ -54,7 +54,7 @@ The reason this is useful is because alerts typically come from one experiment, 
 data of more than one.  So an alert will trigger re-calculation based on the updated information from the
 alerting experiment, which will of course still depend on data previously sent by the other experiments.
 
-### The actions
+## The actions
 
 There are four normal actions, and a fifth one for handling custom (or undefined) actions:
 * **alert**:  this is for handling an individual experiment sending new information.
@@ -72,7 +72,16 @@ If you return `True`, downstream plugins are notified using the same action verb
 
 You can also return a modified payload, in which case downstream plugins are notified using that payload.  If the payload omits the `action` field, the current action verb will be inserted.  The history will also be updated by appending the name of your plugin to whatever history is already recorded in the payload.  This is useful if your plugin combines data from multiple inputs, as you should save the history as a tuple of input histories.  As in the case for `True`, a shallow copy of the payload is saved in `self.last_data`.
 
-Note on payloads:  the payload takes the form of a python dictionary.  The action methods described here are called with their own, individual shallow copy of the payload.  You can then modify the contents in the payload and use it to notify downstream plugins, without affecting the payloads of plugins which aren't downstream (if the copy wasn't made, modifications you make may then show up in the payloads of plugins which aren't downstream, such as those observing the same upstream plugin but which happen to be executed later; the order of execution of these sibling plugins isn't guaranteed).
+### Digression on payloads
+
+This is a note on how payloads are copied.  The main messages:
+* The payload takes the form of a python dictionary.
+* Go ahead and add, delete, and replace fields in the dictionary to your heart's content.
+* Don't modify the contents of an underlying list, dictionary, set, or byte array.
+
+Now for the nerdy details, if you're interested (skip if it's not the case yet).
+
+The action methods described here are called with their own, individual *shallow* copy of the payload.  You can then modify the contents in the payload and use it to notify downstream plugins, without affecting the payloads of plugins which aren't downstream.  The problem is that if the shallow copy isn't made, modifications you make may then show up in the payloads of plugins which aren't downstream, such as those observing the same upstream plugin but which happen to be executed later; the order of execution of these "sibling" plugins isn't guaranteed.
 
 The other benefit of the shallow copy is that only references to constituent objects are copied, so if one of your dictionary elements contains a long list, the shallow copy only copies the reference to the list rather than the whole list itself.  This saves memory and time.  _However_, this also means that any mutable elements _can be modified_ underneath the payload, and these changes would be reflected in the payloads of subsequent (but not necessarily downstream) plugins.  For reference, the mutable types in python are `list`, `dict`, `set`, and `byte array`.  (This problem doesn't exist for immutable types like basic types, strings, and tuples.)  On the other hand, there is little need to change these payload elements, so it's probably best to just leave them alone.  Instead, do your calculations and just add to the payload.
 
@@ -80,17 +89,67 @@ Be careful to check the validity of the data in the payload before you use it.
 
 You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
 
+## Unit tests
+
+With unit tests, you can construct contrived tests of your plugin by itself.  This is better done in isolation,
+rather than by seeing it malfunction among a lot of other calculations.
+
+Go to the `tests` directory and create a file named something like `test_myplugin.py`.  Import the following:
+
+    import unittests
+    from snewpdag.dag.app import configure, inject
+
+Of course, you may also want to import `numpy` and `healpy` as well.
+
+Then define a test case, in which you then write the individual tests.  The usual pattern is to set up the plugin as
+a one-node DAG, construct an input data dictionary, and inject it into the DAG.  Then, extract the last data
+with which the plugin notified its children (of which there aren't any, but the last data is stored anyway),
+and make the usual test assertions against it.
+
+    class TestMyPlugin(unittest.TestCase):
+      spec = [                              # specification for an array of nodes
+               {                            # each node is specified with a dictionary
+                 'name': 'Node1',           # a name by which the node is referenced
+                 'class': 'MyPlugin',       # the class
+                 'kwargs': { 'myarg': 42 }  # initialization arguments (see MyPlugin.__init__)
+               }
+             ]
+      nodes = configure(spec)               # construct the DAG
+
+      data = [                              # an array of alerts
+               {                            # each alert is specified with a dictionary
+                 'name': 'Node1',           # the node to be notified with this alert
+                 'action': 'alert',
+               }
+             ]
+      inject(nodes, data)                   # send data through the DAG
+      tdata = nodes['Node1'].last_data      # results of last calculation
+      self.assertEqual(tdata['action'], 'alert')
+
+Note that in the `data` dictionary, you don't have to give a `history` field, since there isn't any history at the point of injection.  The `notify` method constructs a history field if there wasn't one there before.  However, if your plugin needs to identify its sources, you'll need to pretend it comes from some input node:
+
+    data = [ { 'name': 'Node1', 'action': 'alert', 'history': ('Input1',) },
+             { 'name': 'Node1', 'action': 'alert', 'history': ('Input2',) } ]
+    inject(nodes, data)
+    tdata = nodes['Node1'].last_data
+    self.assertEqual(tdata['history'], ( ('Input1',), ('Input2',), 'Node1' ) )
+
+Note that the histories are tuples, which is why the extraneous-looking commas are necessary.
+
+When you've written your test cases, you can use the command `python -m unittest snewpdag.tests.test_myplugin` from the root of your `snewpdag` directory.  When you want it to become a regular part of the unittests, add it to the `Makefile`.
 
 
-### The update() method
+
+
+## The update() method (deprecated)
 
 Note:  this section describes the general `update` method, which is more finicky and requires the developer to
-handle more details.  It may be deprecated.  It's easier and preferred to use the individual action methods, described above.
+handle more details.  It's easier and preferred to use the individual action methods, described above.
 
-The main work of the plugin is done in the `update` method.  The signature is `update(self, data)`, where `data` is a
-dictionary which contains the data with which to update the calculation.
+Instead of using the action methods, the developer can instead override the `update` method.
+The signature is `update(self, data)`, where `data` is the payload with which to update the calculation.
 
-The data dictionary will have the following fields:
+The payload dictionary will have the following fields:
 |field|type|description|
 |-----|----|-----------|
 |action|string|alert action, either `alert` or `revoke`|
@@ -147,51 +206,3 @@ history in `ndata`. But this is prone to error, so this feature will probably di
 
 You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
 
-### Unit tests
-
-With unit tests, you can construct contrived tests of your plugin by itself.  This is better done in isolation,
-rather than by seeing it malfunction among a lot of other calculations.
-
-Go to the `tests` directory and create a file named something like `test_myplugin.py`.  Import the following:
-
-    import unittests
-    from snewpdag.dag.app import configure, inject
-
-Of course, you may also want to import `numpy` and `healpy` as well.
-
-Then define a test case, in which you then write the individual tests.  The usual pattern is to set up the plugin as
-a one-node DAG, construct an input data dictionary, and inject it into the DAG.  Then, extract the last data
-with which the plugin notified its children (of which there aren't any, but the last data is stored anyway),
-and make the usual test assertions against it.
-
-    class TestMyPlugin(unittest.TestCase):
-      spec = [                              # specification for an array of nodes
-               {                            # each node is specified with a dictionary
-                 'name': 'Node1',           # a name by which the node is referenced
-                 'class': 'MyPlugin',       # the class
-                 'kwargs': { 'myarg': 42 }  # initialization arguments (see MyPlugin.__init__)
-               }
-             ]
-      nodes = configure(spec)               # construct the DAG
-
-      data = [                              # an array of alerts
-               {                            # each alert is specified with a dictionary
-                 'name': 'Node1',           # the node to be notified with this alert
-                 'action': 'alert',
-               }
-             ]
-      inject(nodes, data)                   # send data through the DAG
-      tdata = nodes['Node1'].last_data      # results of last calculation
-      self.assertEqual(tdata['action'], 'alert')
-
-Note that in the `data` dictionary, you don't have to give a `history` field, since there isn't any history at the point of injection.  The `notify` method constructs a history field if there wasn't one there before.  However, if your plugin needs to identify its sources, you'll need to pretend it comes from some input node:
-
-    data = [ { 'name': 'Node1', 'action': 'alert', 'history': ('Input1',) },
-             { 'name': 'Node1', 'action': 'alert', 'history': ('Input2',) } ]
-    inject(nodes, data)
-    tdata = nodes['Node1'].last_data
-    self.assertEqual(tdata['history'], ( ('Input1',), ('Input2',), 'Node1' ) )
-
-Note that the histories are tuples, which is why the extraneous-looking commas are necessary.
-
-When you've written your test cases, you can use the command `python -m unittest snewpdag.tests.test_myplugin` from the root of your `snewpdag` directory.  When you want it to become a regular part of the unittests, add it to the `Makefile`.
