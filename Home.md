@@ -1,8 +1,8 @@
-# Supernova Neutrino Early Warning Pointing Directed Acyclic Graph
+# The Supernova Neutrino Early Warning Pointing Directed Acyclic Graph.
 
-The test harness for SNEWS2 pointing (TG5).
+The calculation engine for SNEWS2 pointing and possibly other burst-related ephemera.
 
-This page is drawn from discussions before and around the SNEWS workshop of 19-20 June 2020, the workshop itself, and subsequent SNEWS calls.  It is meant for discussion, in particular on the Slack channel.
+The contents of this page were drawn from discussions before and around the SNEWS workshop of 19-20 June 2020, the workshop itself, and subsequent SNEWS calls.  It is meant for discussion, in particular on the Slack channel.
 
 ## Output
 
