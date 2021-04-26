@@ -62,6 +62,7 @@ There are four normal actions, and a fifth one for handling custom (or undefined
 * **reset**:  this is for revoking all experiments' data.  This is used when running MC trials, with a reset clearing the data associated with a single pseudo-experiment.
 * **report**:  this prompts accumulating plugins to produce a summary or plot.  Like `reset`, this is to be used in MC trials.
 * **other**:  this handles actions which aren't any of the above four.  By default, it prints an error message.
+
 To implement an action, override the method in your plugin.  Each method takes the data payload as an argument:
 
     def alert(self, data):
