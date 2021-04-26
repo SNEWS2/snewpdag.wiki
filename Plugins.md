@@ -1,12 +1,12 @@
-# Plugins
-
 This page describes plugins, including their configuration parameters, expected input payload, output payload, and actions.
 
-## General
+# General
 
 The following pertain to all plugins.
 
-### Configuration
+These features are defined in the `Node` superclass in the module `snewpdag.dag`.
+
+## Configuration
 
 |field|type|description|
 |-----|----|-----------|
@@ -15,56 +15,28 @@ The following pertain to all plugins.
 |`observe`|list(strings)|list of plugins to observe, identified by name|
 |`kwargs`|dict|a dictionary of arguments and values|
 
-### Input
+## Input
 
 |field|type|description|
 |-----|----|-----------|
 |`action`|string|the action verb, indicating which action the plugin is to take|
 |`history`|tuple(strings)|names of plugins which have handled this payload|
 
-### Output
+## Output
 
 |field|type|description|
 |-----|----|-----------|
 |`action`|string|the action verb, indicating which action the downstream plugin is to take|
 |`history`|tuple(strings)|history of payload, with current plugin name appended|
 
-### Actions
+## Actions
 
 By default, `alert`, `revoke`, `reset`, and `report` actions are simply passed along, while `other` prints out an error message and is not passed along.  Override these methods to change the behavior.  It isn't necessary to override every action method; if the default behavior is what you want, don't override it.
 
-## Calculation plugins
+## Other methods
 
-## Utility plugins
+It's sometimes useful to find out which source (i.e., a plugin being observed) is the origin of the current action, and to assign each source a unique integer identifier.  For this purpose, `Node` includes the utility method `watch_index()`.
 
-### Pass
+If `watch_index()` is called without an argument, it uses the node last named in the payload's history.  It finds the name in the list of observables, and returns the index.  If the node is observing N other nodes, the return value will lie between 0 and N-1, inclusive.
 
-This plugin simply passes the action and payload along, printing out information on stdout along the way.  It's mostly used for debugging.
-
-#### Configuration
-
-|field|type|description|
-|-----|----|-----------|
-|`line`|int|(optional) print a brief summary on stdout every n alerts.  0 turns off.  Default 100.|
-|`dump`|int|(optional) dump the data payload to stdout every n alerts.  0 turns off.  Default 0.|
-
-#### Input
-
-No requirements.
-
-#### Output
-
-No requirements.
-
-#### Actions
-
-* `alert`:  print a brief summary or dump the payload as dictated by the configuration.  Pass on payload unmodified.
-* `revoke`:  dump the payload if `dump` is not 0.  Pass on payload unmodified.
-* `reset`:  dump the payload if `dump` is not 0.  Pass on payload unmodified.
-* `report`:  dump the payload.  Pass on payload unmodified.
-
-### SeriesBinner
-
-
-### BinnedAccumulator
-
+If `watch_index(source)` is invoked with a string, it will return the index of the node with the name in `source`.
