@@ -68,7 +68,7 @@ To implement an action, override the method in your plugin.  Each method takes t
     def alert(self, data):
       logging.info("{0}: alert called".format(self.name))
 
-The return value of the action method determines what happens next.  If you return `False` (or nothing at all), the action is "consumed" by the plugin, i.e., it doesn't notify any downstream nodes.
+The return value of the action method determines what happens next.  If you return `False`, the action is "consumed" by the plugin, i.e., it doesn't notify any downstream nodes.  If you don't return anything, an error message is printed and the action is consumed.
 
 If you return `True`, downstream plugins are notified using the same action verb.  The `history` field if the payload is also updated by appending the name of your plugin.  A (shallow) copy of the payload is also saved in `self.last_data`.
 
