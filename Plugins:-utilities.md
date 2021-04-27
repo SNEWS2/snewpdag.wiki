@@ -26,6 +26,58 @@ No requirements.
 
 # SeriesBinner
 
+This plugin takes a list of numbers and bins them.  For instance, it will take a time series and make a time distribution.
+
+## Configuration
+
+|field|type|description|
+|-----|----|-----------|
+|`field`|string|name of field from which to extract data|
+|`xname`|string|name of x axis field for output data, to contain bin edges|
+|`yname`|string|name of y axis field for output data, to contain bin contents|
+|`nbins`|int|number of bins|
+|`xlow`|float|low edge of histogram|
+|`xhigh`|float|high edge of histogram|
+|`flags`|list(string)|(optional) options|
+
+The `flags` are as follows:
+|flag|description|
+|----|-----------|
+|`overflow`|calculate underflow and overflow|
+|`stats`|calculate mean and rms|
+
+## Input
+
+SeriesBinner reads the payload field identified by `field` in its configuration.  The payload is assumed to be an array-like object such as a list or tuple.
+
+## Output
+
+SeriesBinner adds the following fields to the payload, many of which simply copy the configuration.
+
+|field|type|description|
+|-----|----|-----------|
+|`field`|string|name of field from which to extract data|
+|`xname`|string|name of x axis field for output data, to contain bin edges|
+|`yname`|string|name of y axis field for output data, to contain bin contents|
+|`nbins`|int|number of bins|
+|`xlow`|float|low edge of histogram|
+|`xhigh`|float|high edge of histogram|
+|`count`|int|number of entries in input data|
+|`underflow`|int|number of underflows (if overflow flag on)|
+|`overflow`|int|number of overflows (if overflow flag on)|
+|`mean`|float|mean of input data, regardless of whether within histogram range (if stats flag on)|
+|`rms`|float|RMS of input data, regardless of whether within histogram range (if stats flag on)|
+|(xname)|numpy.array|low edges of histogram bins|
+|(yname)|numpy.array|histogram bin contents|
+
+## Actions
+
+|action|description|
+|------|-----------|
+|`alert`|bin input data, alert downstream|
+|`revoke`|forward|
+|`reset`|forward|
+|`report`|forward|
 
 # BinnedAccumulator
 
