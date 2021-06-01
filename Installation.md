@@ -1,0 +1,48 @@
+This page contains information on how to get started running (and later developing code for) snewpdag.
+
+# Environment
+
+snewpdag had its initial development in python 3.8.2.
+
+It's recommended to use a virtual environment.  `pyenv` is pretty handy, and what I've used here.
+
+
+See [this primer on python virtual environments](https://realpython.com/python-virtual-environments-a-primer/) for information on virtual environments and how to install pyenv.  Once you have it set up, install the python version with `pyenv install 3.8.2`.  Then go to the parent directory for what you plan to be your development directory (here assumed to be `snewpdag`) and
+
+    git clone git@github.com:SNEWS2/snewpdag.git
+    pyenv virtualenv 3.8.2 snewpdag-venv
+    cd snewpdag
+    pyenv local snewpdag-venv
+
+You can replace `snewpdag-venv` with `snewpdag`, since it's all right for the the virtual environment name (`snewpdag-venv`) to be the same as the working directory.
+
+From here on, when you `cd` into the directory, it'll activate the virtual environment for you.  And when you leave the directory, it'll deactivate it for you.
+
+# External packages
+
+## Required
+
+External packages (which can usually be installed using `pip`) include `numpy`
+and `healpy`.  These should pull in `scipy` and `matplotlib` as well.
+
+In the case of `healpy`, I found that I needed to install one of its dependencies explicitly. This was the `cfitsio` library, which supposedly is included in `healpy`. The build process didn't seem to find the resulting local `cfitsio` library, so instead I installed the `libcfitsio-dev` package on my Ubuntu 16 system.
+
+## Optional
+
+The repository `lightcurve_match` contains (among other things) code for generating lightcurves which can be used as input for snewpdag generator plugins.
+
+`lightcurve_match` has been linked as a submodule.
+To clone `lightcurve_match` along with `snewpdag`,
+```
+  git clone --recurse-submodules
+```
+If you've already cloned, you'll see an empty `externals/lightcurve_match`
+subdirectory under `snewpdag`.  The following commands will populate it:
+```
+  git submodule init
+  git submodule update
+```
+This package also requires [ROOT](https://root.cern.ch/), so set it up now, and then
+```
+  make lightcurvesim
+```
