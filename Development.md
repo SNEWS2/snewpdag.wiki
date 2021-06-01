@@ -1,22 +1,6 @@
 How to write a plugin.
 
-# pyenv
-
-snewpdag had its initial development in python 3.8.2.
-
-It's recommended to use a virtual environment.  External packages (which can usually be installed using `pip`) include `numpy`
-and `healpy`.  These should pull in `scipy` and `matplotlib` as well.
-
-See [this primer on python virtual environments](https://realpython.com/python-virtual-environments-a-primer/) for information on virtual environments and how to install pyenv.  Once you have it set up, install the python version with `pyenv install 3.8.2`.  Then go to the parent directory for what you plan to be your development directory (here assumed to be `snewpdag`) and
-
-    git clone git@github.com:SNEWS2/snewpdag.git
-    pyenv virtualenv 3.8.2 snewpdag-venv
-    cd snewpdag
-    pyenv local snewpdag-venv
-
-You can replace `snewpdag-venv` with `snewpdag`, since it's all right for the the virtual environment name (`snewpdag-venv`) to be the same as the working directory.
-
-From here on, when you `cd` into the directory, it'll activate the virtual environment for you.  And when you leave the directory, it'll deactivate it for you.
+For information on getting set up to run snewpdag, see the [Installation wiki page][https://github.com/SNEWS2/snewpdag/wiki/Installation].
 
 # Branches
 
@@ -91,7 +75,7 @@ Be careful to check the validity of the data in the payload before you use it.
 
 You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
 
-## Unit tests
+# Unit tests
 
 With unit tests, you can construct contrived tests of your plugin by itself.  This is better done in isolation,
 rather than by seeing it malfunction among a lot of other calculations.
@@ -140,8 +124,18 @@ Note that the histories are tuples, which is why the extraneous-looking commas a
 
 When you've written your test cases, you can use the command `python -m unittest snewpdag.tests.test_myplugin` from the root of your `snewpdag` directory.  When you want it to become a regular part of the unittests, add it to the `Makefile`.
 
+# DAG tests
+
+You can also set up a full graph.  Examples can be found in the `snewpdag/data` subdirectory, such as `test-liq-config.py`.
+
+If you find python-style dictionaries too fiddly to edit (as probably most will), you can also use a csv file which you can edit using a spreadsheet program.  See `test-csv.csv` in the data subdirectory.
+
+Further instructions will be written...
 
 
+# Deprecated sections
+
+This section describes features which were useful in the past, but have been superseded by (hopefully) easier ways to do things.  The information is kept here for reference.
 
 ## The update() method (deprecated)
 
