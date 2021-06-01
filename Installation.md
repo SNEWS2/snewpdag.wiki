@@ -46,3 +46,12 @@ This package also requires [ROOT](https://root.cern.ch/), so set it up now, and 
 ```
   make lightcurvesim
 ```
+
+# Run your first DAG
+
+Let's try a stand-alone calculation first.  From the main `snewpdag` directory (the one in which you installed it, and which contains `Makefile`), type
+```
+  mkdir output
+  make trial2
+```
+You should get a bunch of log messages, but in the end, you should have a few plots in the `output` subdirectory.
