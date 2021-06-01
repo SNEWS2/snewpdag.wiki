@@ -1,6 +1,6 @@
 How to write a plugin.
 
-For information on getting set up to run snewpdag, see the [Installation wiki page][https://github.com/SNEWS2/snewpdag/wiki/Installation].
+For information on getting set up to run snewpdag, see the [Installation wiki page](https://github.com/SNEWS2/snewpdag/wiki/Installation).
 
 # Branches
 
