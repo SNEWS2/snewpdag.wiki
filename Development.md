@@ -122,7 +122,7 @@ Note that in the `data` dictionary, you don't have to give a `history` field, si
 
 Note that the histories are tuples, which is why the extraneous-looking commas are necessary.
 
-When you've written your test cases, you can use the command `python -m unittest snewpdag.tests.test_myplugin` from the root of your `snewpdag` directory.  When you want it to become a regular part of the unittests, add it to the `Makefile`.
+When you've written your test cases, you can use the command `python -m unittest snewpdag.tests.test_myplugin` from the root of your `snewpdag` directory.  When you want it to become a regular part of the unittests, add it to the `Makefile` until the `test` target.
 
 # DAG tests
 
@@ -132,6 +132,10 @@ If you find python-style dictionaries too fiddly to edit (as probably most will)
 
 Further instructions will be written...
 
+# Sharing
+
+When your plugin is ready, push your branch to the SNEWS repository
+and make a pull request.
 
 # Deprecated sections
 
