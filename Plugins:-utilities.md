@@ -32,9 +32,9 @@ This plugin takes a list of numbers and bins them.  For instance, it will take a
 
 |field|type|description|
 |-----|----|-----------|
-|`field`|string|name of field from which to extract data|
-|`xname`|string|name of x axis field for output data, to contain bin edges|
-|`yname`|string|name of y axis field for output data, to contain bin contents|
+|`in_field`|string|name of field from which to extract data|
+|`out_xfield`|string|name of x axis field for output data, to contain bin edges|
+|`out_yfield`|string|name of y axis field for output data, to contain bin contents|
 |`nbins`|int|number of bins|
 |`xlow`|float|low edge of histogram|
 |`xhigh`|float|high edge of histogram|
@@ -56,9 +56,9 @@ SeriesBinner adds the following fields to the payload, many of which simply copy
 
 |field|type|description|
 |-----|----|-----------|
-|`field`|string|name of field from which to extract data|
-|`xname`|string|name of x axis field for output data, to contain bin edges|
-|`yname`|string|name of y axis field for output data, to contain bin contents|
+|`in_field`|string|name of field from which to extract data|
+|`out_xfield`|string|name of x axis field for output data, to contain bin edges|
+|`out_yfield`|string|name of y axis field for output data, to contain bin contents|
 |`nbins`|int|number of bins|
 |`xlow`|float|low edge of histogram|
 |`xhigh`|float|high edge of histogram|
@@ -67,8 +67,8 @@ SeriesBinner adds the following fields to the payload, many of which simply copy
 |`overflow`|int|number of overflows (if overflow flag on)|
 |`mean`|float|mean of input data, regardless of whether within histogram range (if stats flag on)|
 |`rms`|float|RMS of input data, regardless of whether within histogram range (if stats flag on)|
-|(xname)|numpy.array|low edges of histogram bins|
-|(yname)|numpy.array|histogram bin contents|
+|(out_xfield)|numpy.array|low edges of histogram bins|
+|(out_yfield)|numpy.array|histogram bin contents|
 
 ## Actions
 
