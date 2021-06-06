@@ -81,6 +81,10 @@ Let's say you've done the calculation and modified the payload.  Then you update
 ```
 This replaces the history (which initially just contains the history of the current alert) with a history which combines the histories of all the contributing alerts.  `Node` will then append the name of the current node to the end before notifying downstream observers.
 
+### Registering your plugin
+
+You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
+
 ### Digression on payloads
 
 This is a note on how payloads are copied.  The main messages:
@@ -95,8 +99,6 @@ The action methods described here are called with their own, individual *shallow
 The other benefit of the shallow copy is that only references to constituent objects are copied, so if one of your dictionary elements contains a long list, the shallow copy only copies the reference to the list rather than the whole list itself.  This saves memory and time.  _However_, this also means that any mutable elements _can be modified_ underneath the payload, and these changes would be reflected in the payloads of subsequent (but not necessarily downstream) plugins.  For reference, the mutable types in python are `list`, `dict`, `set`, and `byte array`.  (This problem doesn't exist for immutable types like basic types, strings, and tuples.)  On the other hand, there is little need to change these payload elements, so it's probably best to just leave them alone.  Instead, do your calculations and just add to the payload.
 
 Be careful to check the validity of the data in the payload before you use it.
-
-You're done with the code.  Now add your class to `plugins/__init__.py` so it can be found by others.
 
 # Unit tests
 
