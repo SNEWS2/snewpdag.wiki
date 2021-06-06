@@ -40,6 +40,7 @@ On alert, the following will be added to the payload:
 |field|type|description|
 |-----|----|-----------|
 |`gen`|tuple(dict)|updated tuple containing generated data dictionary|
+
 The newly generated data will be appended to any existing data in `gen`, and will contain the following dictionary:
 |field|type|description|
 |-----|----|-----------|
@@ -86,10 +87,11 @@ On alert, the following will be added to the payload:
 |field|type|description|
 |-----|----|-----------|
 |`gen`|tuple(dict)|updated tuple containing generated data dictionary|
+
 The newly generated data will be appended to any existing data in `gen`, and will contain the following dictionary:
 |field|type|description|
 |-----|----|-----------|
-|`sig_times`|numpy.array|list of event times|
+|`times`|numpy.array|list of event times|
 
 The list of event times is not assumed to be in any order.
 
