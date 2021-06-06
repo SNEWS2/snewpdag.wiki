@@ -20,31 +20,32 @@ This is the base class of `TimeDist` and `TimeSeries`.
 * json`: a python-formatted dictionary.  The distribution is specified with the following elements:
   |field|type|description|
   |-----|----|-----------|
-  |`n`|list(float)|number of events in each bin|
-  |`tmin`|float|(optional)starting time of time distribution|
-  |`tmax`|float|(optional)ending time of time distribution|
-  |`t`|list(float)|(optional)low edges of time bins|
+  |`sig_t_bins`|list(float)|number of events in each bin|
+  |`sig_t_low`|float or list(float)|low edge (or edges) of time bins|
+  |`sig_t_high`|float|ending time of time distribution|
 
-If `tmin` and `tmax` are specified, then `n` is assumed to be a list of equally spaced bins, with the number of bins given
-by the length of `n`.  If instead of `tmin` and `tmax`, `t` is given, then unequal bins are assumed.
-
-In the unequal bin case, `n` and `t` are truncated to the shorter of the two lengths, such that in the end `t` has one more element than `n` (to serve as the ending time).
-
-It is assumed that the `t` array is sorted in increasing time.
+If `sig_t_low` is a float, then `sig_t_bins` is assumed to be a list of equally spaced bins, with the number of bins given
+by the length of `sig_t_bins`.  If `sig_t_low` is a list, it should have the same length as `sig_t_bins`.  Times should also
+be sorted in increasing time.
 
 ### Input
 
 No additional input required.  (No delay can be applied by this plugin; see TimeDist and TimeSeries.)
+
+However, if there is a `gen` field containing previously generated data, new data will be appended to it (see below).
 
 ### Output
 
 On alert, the following will be added to the payload:
 |field|type|description|
 |-----|----|-----------|
-|`t`|numpy.array|low edges of time bins|
-|`n`|numpy.array|bin contents|
-
-`t` will have one more element than `n`, with the last element indicating the ending time.
+|`gen`|tuple(dict)|updated tuple containing generated data dictionary|
+The newly generated data will be appended to any existing data in `gen`, and will contain the following dictionary:
+|field|type|description|
+|-----|----|-----------|
+|`gen_sig_t_bins`|numpy.array|bin contents|
+|`gen_sig_t_low`|numpy.array|low edges of time bins|
+|`gen_sig_t_high`|float|high edge of the distribution|
 
 ### Actions
 
@@ -67,24 +68,30 @@ This plugin sub-classes `TimeDistSource`.  It uses the time distribution from `T
 In addition to those of `TimeDistSource`:
 |field|type|description|
 |-----|----|-----------|
-|`mean`|float|mean number of expected background events to be generated on top of the signal|
+|`seed`|int|random number seed|
+
 
 ### Input
 
 |field|type|description|
 |-----|----|-----------|
-|`tdelay`|float|delay to be added to generated events|
-|`times`|numpy.array|(optional) list of previously generated event times|
+|`sig_t_delay`|float|delay to be added to generated events|
+|`gen`|tuple(dict)|(optional) previously generated data|
 
 (The time units are whatever the input distribution uses.  Generally we expect the time unit to be seconds.)
 
 ### Output
 
+On alert, the following will be added to the payload:
 |field|type|description|
 |-----|----|-----------|
-|`times`|numpy.array|list of event times|
+|`gen`|tuple(dict)|updated tuple containing generated data dictionary|
+The newly generated data will be appended to any existing data in `gen`, and will contain the following dictionary:
+|field|type|description|
+|-----|----|-----------|
+|`sig_times`|numpy.array|list of event times|
 
-This plugin will add to the existing tuple of event times.  If no tuple existed before, a new one will be created.  In this way, generators of different signals and backgrounds can be added by stringing them together.
+The list of event times is not assumed to be in any order.
 
 ### Actions
 
