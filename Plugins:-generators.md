@@ -108,6 +108,7 @@ This plugin only responds to `alert`.  It follows the default behaviors for the 
 |field|type|description|
 |-----|----|-----------|
 |`gen`|tuple(dict)|tuple containing generated data dictionary|
+
 The `gen` dictionary contains fields such as the following:
 |field|type|description|
 |-----|----|-----------|
