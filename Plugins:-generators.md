@@ -1,14 +1,14 @@
-# Generator plugins
-
 These plugins generate alert data which mimic experiment output.  They are mostly intended for generating pseudo-experiments in a Monte Carlo trial.
 
 In each case, one pseudo-experiment is generated for each `alert`.
 
-## TimeDistSource
+In general, generators should create a dictionary containing their new data, and this dictionary appended to the tuple in the `gen` field.  At the end of the string of generators, the `gen.Combine` module is used to combine them.
+
+# TimeDistSource
 
 This is the base class of `TimeDist` and `TimeSeries`.
 
-### Configuration
+## Configuration
 
 |field|type|description|
 |-----|----|-----------|
@@ -28,13 +28,13 @@ If `sig_t_low` is a float, then `sig_t_bins` is assumed to be a list of equally 
 by the length of `sig_t_bins`.  If `sig_t_low` is a list, it should have the same length as `sig_t_bins`.  Times should also
 be sorted in increasing time.
 
-### Input
+## Input
 
 No additional input required.  (No delay can be applied by this plugin; see TimeDist and TimeSeries.)
 
 However, if there is a `gen` field containing previously generated data, new data will be appended to it (see below).
 
-### Output
+## Output
 
 On alert, the following will be added to the payload:
 |field|type|description|
@@ -47,23 +47,23 @@ The newly generated data will be appended to any existing data in `gen`, and wil
 |`gen_sig_t_low`|numpy.array|low edges of time bins|
 |`gen_sig_t_high`|float|high edge of the distribution|
 
-### Actions
+## Actions
 
 This plugin only responds to `alert`.  It follows the default behaviors for the other actions.
 
 
 
-## TimeDist
+# TimeDist
 
 This plugin sub-classes `TimeDistSource`.
 
 
 
-## TimeSeries
+# TimeSeries
 
 This plugin sub-classes `TimeDistSource`.  It uses the time distribution from `TimeDistSource` to generate a series of event times.
 
-### Configuration
+## Configuration
 
 In addition to those of `TimeDistSource`:
 |field|type|description|
@@ -71,7 +71,7 @@ In addition to those of `TimeDistSource`:
 |`seed`|int|random number seed|
 
 
-### Input
+## Input
 
 |field|type|description|
 |-----|----|-----------|
@@ -80,7 +80,7 @@ In addition to those of `TimeDistSource`:
 
 (The time units are whatever the input distribution uses.  Generally we expect the time unit to be seconds.)
 
-### Output
+## Output
 
 On alert, the following will be added to the payload:
 |field|type|description|
@@ -93,6 +93,33 @@ The newly generated data will be appended to any existing data in `gen`, and wil
 
 The list of event times is not assumed to be in any order.
 
-### Actions
+## Actions
 
 This plugin only responds to `alert`.  It follows the default behaviors for the other actions.
+
+
+
+# Combine
+
+## Input
+
+|field|type|description|
+|-----|----|-----------|
+|`gen`|tuple(dict)|tuple containing generated data dictionary|
+The `gen` dictionary contains fields such as the following:
+|field|type|description|
+|-----|----|-----------|
+|`t_bins`|numpy.array|bin contents|
+|`t_low`|numpy.array|low edges of time bins|
+|`t_high`|float|high edge of the distribution|
+|`times`|numpy.array|event times in seconds|
+
+## Output
+
+The following fields are then added to the payload directly.
+|field|type|description|
+|-----|----|-----------|
+|`t_bins`|numpy.array|bin contents|
+|`t_low`|numpy.array|low edges of time bins|
+|`t_high`|float|high edge of the distribution|
+|`times`|numpy.array|event times in seconds|
