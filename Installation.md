@@ -47,9 +47,16 @@ This package also requires [ROOT](https://root.cern.ch/), so set it up now, and 
   make lightcurvesim
 ```
 
+# Run unit tests
+
+Unit tests are useful to check that individual parts are doing what they should do.  Ideally, one writes these at development time, but sometimes we have to backfill.  But it's useful to run these on a new installation (and while you're writing new code) to see if anything's broken.  From the main `snewpdag` directory (the one in which you installed it, and which contains `Makefile`), type
+```
+  make standalone_unittests
+```
+
 # Run your first DAG
 
-Let's try a stand-alone calculation first.  From the main `snewpdag` directory (the one in which you installed it, and which contains `Makefile`), type
+Let's try a stand-alone calculation.  Again, from the main `snewpdag` directory, type
 ```
   mkdir output
   make trial2
