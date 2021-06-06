@@ -58,6 +58,29 @@ If you return `True`, downstream plugins are notified using the same action verb
 
 You can also return a modified payload, in which case downstream plugins are notified using that payload.  If the payload omits the `action` field, the current action verb will be inserted.  The history will also be updated by appending the name of your plugin to whatever history is already recorded in the payload.  This is useful if your plugin combines data from multiple inputs, as you should save the history as a tuple of input histories.  As in the case for `True`, a shallow copy of the payload is saved in `self.last_data`.
 
+### History
+
+If your plugin only observes one other node, or the calculation it performs only depends on the input it's given, you won't need to do anything special to keep the history of your calculation in order.  Just return `True` or `False` as above, or, if you've modified the payload, leave the `history` field alone.  The `Node` infrastructure will add the name of the current node to the end of the history before notifying downstream observers.
+
+If your plugin combines the results from different inputs, then you should combine the histories so someone looking at the history later can at least have a stab at reconstructing what happened.  First, you'll probably want to record the payloads as they come in:
+```
+  self.map[self.last_source] = data.copy()
+  self.map[self.last_source]['history'] = data['history'].copy()
+  self.map[self.last_source]['valid'] = True
+```
+These will make copies of the payload and the history (if you're wondering why you need to copy both, see the "Digression on payloads" below).  I also keep a flag which indicates whether the payload is valid, in case an experiment decides to revoke its data later on.
+
+Let's say you've done the calculation and modified the payload.  Then you update the history as follows:
+```
+  hlist = []
+  for k in self.map:
+    if self.map[k]['valid']:
+      hlist.append(self.map[k]['history'])
+  data['history'].combine(hlist)
+  return data
+```
+This replaces the history (which initially just contains the history of the current alert) with a history which combines the histories of all the contributing alerts.  `Node` will then append the name of the current node to the end before notifying downstream observers.
+
 ### Digression on payloads
 
 This is a note on how payloads are copied.  The main messages:
@@ -137,7 +160,7 @@ Further instructions will be written...
 When your plugin is ready, push your branch to the SNEWS repository
 and make a pull request.
 
-# Deprecated sections
+# (Deprecated material)
 
 This section describes features which were useful in the past, but have been superseded by (hopefully) easier ways to do things.  The information is kept here for reference.
 
