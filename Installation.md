@@ -54,11 +54,22 @@ Unit tests are useful to check that individual parts are doing what they should 
   make standalone_unittests
 ```
 
-# Run your first DAG
+# Run your first graphs
 
 Let's try a stand-alone calculation.  Again, from the main `snewpdag` directory, type
 ```
-  mkdir output
   make trial2
 ```
 You should get a bunch of log messages, but in the end, you should have a few plots in the `output` subdirectory.
+The above uses the configuration file in `snewpdag/data/test-liq-config.py`.
+
+If you want to start creating your own graphs, it may be easier to use CSV files.  As an example,
+```
+python snewpdag/trials/Simple.py Control -n10 | python -m snewpdag --log INFO --jsonlines snewpdag/data/test-nth.csv
+```
+You can edit CSV files in a spreadsheet.  Just make sure when you save that you double-quote all fields.
+
+# Development
+
+See [the Development wiki page](https://github.com/SNEWS2/snewpdag/wiki/Development).
+
