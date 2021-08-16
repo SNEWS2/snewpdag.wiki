@@ -41,7 +41,7 @@ The typical input of an MC trial consists of multiple iterations of `alert` foll
    1. `detector_name` (required):  experiment short name
    2. `neutrino_time`:  the leading edge of the supernova burst, as will be determined by the experiment. In most cases, this will be time of the first observed event of the burst, or the low edge of the first time bin.
    3. `times`:  an array of event times, with each event time a double-precision float representing the number of seconds relative to `neutrino_time`.  It is not assumed that the array is sorted.  It is likely that experiments will publish as part of this array some buffered events before the burst; their event times will be negative.
-   4. `thist`:  a histogram of event times, of type `values.Hist1D`.  As with `times`, the zero in time correponds to `neutrino_time`, and may include a region of negative times.
+   4. `t_hist`:  a histogram of event times, of type `values.Hist1D`.  As with `times`, the zero in time correponds to `neutrino_time`, and may include a region of negative times.
    5. `direction`:  a reported direction, in the form (right ascension, declination).
    6. `direction_error`:  direction error, in azimuthal degrees at the equator
    7. `distance`:  a reported distance estimate, in kpc.  (The fact that SNEWS can estimate distance does not preclude an experiment from making its own estimate based on its own methods, so this key is listed here for completeness.)
