@@ -73,7 +73,7 @@ python snewpdag/trials/Simple.py Control -n10 | python -m snewpdag --log INFO --
 ```
 You can edit CSV files in a spreadsheet.  Just make sure when you save that you double-quote all fields.
 
-# Development
+# Plugin development
 
-See [the Development wiki page](https://github.com/SNEWS2/snewpdag/wiki/Development).
+See [the Plugin development wiki page](https://github.com/SNEWS2/snewpdag/wiki/Development).
 
