@@ -4,10 +4,11 @@ This page contains information on how to get started running (and later developi
 
 snewpdag had its initial development in python 3.8.2.
 
-It's recommended to use a virtual environment.  `pyenv` is pretty handy, and what I've used here.
+It's recommended to use a virtual environment.  [pyenv](https://github.com/pyenv/pyenv) is pretty handy, and what I've used here. Look at the installation instructions (which can be installed in your local directory, and don't require superuser privileges).
 
+(Here is an older [primer on python virtual environments](https://realpython.com/python-virtual-environments-a-primer/) for information on virtual environments.)
 
-See [this primer on python virtual environments](https://realpython.com/python-virtual-environments-a-primer/) for information on virtual environments and how to install pyenv.  Once you have it set up, install the python version with `pyenv install 3.8.2`.  Then go to the parent directory for what you plan to be your development directory (here assumed to be `snewpdag`) and
+Once you have `pyenv` set up, install the python version with `pyenv install 3.8.2`, or a later version of python.  Then go to the parent directory for what you plan to be your development directory (here assumed to be `snewpdag`) and
 
     git clone git@github.com:SNEWS2/snewpdag.git
     pyenv virtualenv 3.8.2 snewpdag-venv
@@ -24,6 +25,9 @@ From here on, when you `cd` into the directory, it'll activate the virtual envir
 
 External packages (which can usually be installed using `pip`) include `numpy`
 and `healpy`.  These should pull in `scipy` and `matplotlib` as well.
+
+    pip install numpy
+    pip install healpy
 
 In the case of `healpy`, I found that I needed to install one of its dependencies explicitly. This was the `cfitsio` library, which supposedly is included in `healpy`. The build process didn't seem to find the resulting local `cfitsio` library, so instead I installed the `libcfitsio-dev` package on my Ubuntu 16 system.
 
