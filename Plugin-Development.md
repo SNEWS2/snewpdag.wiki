@@ -4,9 +4,8 @@ For information on getting set up to run snewpdag, see the [Installation wiki pa
 
 # Branches
 
-Like other SNEWS repositories, forking is not permitted.
-
-Instead, develop your code in a branch.  When you're ready to push your commits, push it to the branch.  Then make a pull request.
+It's recommended that you fork `snewpdag`, develop code in your branch.
+Then, when you're ready to push your commits, push it to the branch, and make a pull request.
 
 # How to make a plugin
 
