@@ -114,10 +114,10 @@ When `snewpdag` has run through all its trials (i.e., the alerts), it issues a `
 This module reads `data['hist1']` and uses `matplotlib.pyplt` to render a simple histogram, storing it in the filename specified.  `scriptname` is optional, but if given, it generates a python script which produces the same plot.  The script can then be customized for incorporation into talks or papers.  The script also contains certain histogram metadata such as the mean and RMS, in comments.
 
 Other renderers include
-. `Mollview`:  a healpix skymap
-. `ScatterPlot`:  and x-y scatter plot
-. `MultiPlot`:  like `renderers.Hist1D`, but somewhat extended to put multiple graphs in the same plot.
-. `FitsSkymap`:  outputs a healpix skymap in a FITS-format file.
-. `JsonOutput`:  dumps a specified set of payload fields into a JSON-format file.  The file can be read back in with `JsonAlertInput`.
-. `PickleOutput`:  dumps the payload into the given filename.  The pickle can be read back in with `PickleInput`.
+* `Mollview`:  a healpix skymap
+* `ScatterPlot`:  and x-y scatter plot
+* `MultiPlot`:  like `renderers.Hist1D`, but somewhat extended to put multiple graphs in the same plot.
+* `FitsSkymap`:  outputs a healpix skymap in a FITS-format file.
+* `JsonOutput`:  dumps a specified set of payload fields into a JSON-format file.  The file can be read back in with `JsonAlertInput`.
+* `PickleOutput`:  dumps the payload into the given filename.  The pickle can be read back in with `PickleInput`.
 
