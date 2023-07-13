@@ -83,4 +83,41 @@ Line by line,
 1. Add a uniform background using a flat background generator.  This will just append the events to the time series (n.b., the timestamps won't be sorted), with a rate of 1 per second.  `tmin` and `tmax` give the start and stop times of the uniform distribution.  Note that `tmin` specifies a time before the true burst time specified for `gen.TrueTimes`.
 1. Write the detector label into the payload so the data is identified properly to subsequent analysis code.
 
+If you don't need the background, omit line 5 and edit line 6 to point back to `SN-signal`.
+
+# Filter by a value in the payload
+
+Sometimes you want to run a part of your analysis (or make a plot) only for one event, to make sure it looks okay.  One way to do this is to use the `FilterValue` plugin:
+
+    "First","FilterValue","dt1","'in_field':'trial_id', 'value':0"
+
+This will only pass events with the field `trial_id` equal to 0.  `trial_id` is a `snewpdag` counter, starting from 0.  Any modules which point back to this module will only be executed if `trial_id` is 0.
+
+(In this case, `dt1` is an analysis module which was specified prior to this one.)
+
+# Histograms
+
+## Fill from the payload
+
+Let's say your analysis code writes a result such as a time lag in the payload field `data['lags'][('SNOP','SK')][0]`.  You can fill the histogram with the following
+
+    "dt1-acc","ops.FillHist1D","dt1","'nbins':160,'xlow':-0.04,'xhigh':0.04,'in_field':('lags',('SNOP','SK'),0), 'out_field':'hist1'"
+
+The module `ops.FillHist1D` creates the histogram object with the given parameters, and then fills it from the specified payload field, using the tuple method of specifying the payload field.  The histogram object is written into the payload as `data['hist1']`.
+
+# Render the histogram
+
+When `snewpdag` has run through all its trials (i.e., the alerts), it issues a `report` action.  This is the signal for the graph to produce summary plots.  To render the histogram specified in the `dt1-acc` module,
+
+    "dt1-render","renderers.Hist1D","dt1-acc","'on':['report'],'in_field':'hist1','title':'dt1','xlabel':'sec','ylabel':'entries','filename':'[png_pattern]','scriptname':'[py_pattern]'"
+
+This module reads `data['hist1']` and uses `matplotlib.pyplt` to render a simple histogram, storing it in the filename specified.  `scriptname` is optional, but if given, it generates a python script which produces the same plot.  The script can then be customized for incorporation into talks or papers.  The script also contains certain histogram metadata such as the mean and RMS, in comments.
+
+Other renderers include
+. `Mollview`:  a healpix skymap
+. `ScatterPlot`:  and x-y scatter plot
+. `MultiPlot`:  like `renderers.Hist1D`, but somewhat extended to put multiple graphs in the same plot.
+. `FitsSkymap`:  outputs a healpix skymap in a FITS-format file.
+. `JsonOutput`:  dumps a specified set of payload fields into a JSON-format file.  The file can be read back in with `JsonAlertInput`.
+. `PickleOutput`:  dumps the payload into the given filename.  The pickle can be read back in with `PickleInput`.
 
