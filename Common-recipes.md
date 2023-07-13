@@ -62,3 +62,25 @@ It should be mentioned that using square brackets to indicate that an argument s
 
 # Simulating a lightcurve
 
+There are several methods for simulating a supernova lightcurve.
+
+## Time series
+
+This method separates generation into the following steps:
+
+    "Control","Pass",,"'line':100"
+    "SN-times","gen.TrueTimes","Control","'detector_location':'snewpdag/data/detector_location.csv', 'detectors':['SNOP','SK','IC','JUNO'], 'ra':$RA, 'dec':$DEC, 'time':'2021-11-01 05:22:36.328'"
+    "SNOP-new","ops.NewTimeSeries","SN-times","'out_field':'timeseries','start':'2021-11-01 05:22:34'"
+    "SNOP-signal","gen.GenTimeDist","SNOP-new","'field':'timeseries','sig_mean':$YIELD_SNOPLUS,'sig_t0':('truth','dets','SNOP','true_t'),'sig_filetype':'tng','sig_filename':'$MODEL_PATH'"
+    "SNOP-bg","gen.Uniform","SNOP-signal","'field':'timeseries','rate':1,'tmin':'2021-11-01 05:22:35','tmax':'2021-11-01 05:22:55'"
+    "SNOP-data","Write","SNOP-bg","'on':['alert'],'write':(('detector','SNOP'),)"
+
+Line by line,
+1. This is the start of the graph; you tell the `snewpdag` application to start a new trial by sending messages to the module named `Control`.
+1. Generate true burst arrival times at all the detectors, based on a supernova direction. The arguments point to a database of detector parameters, including locations in Earth coordinates.  The `detectors` argument lists the detectors for which the module will generate times.  `ra` is the longitude, and `dec` the latitude, in the usual convention that the Equator is at 0 degrees.  Both `ra` and `dec` are in degrees.  `time` gives the time the burst crosses the center of the Earth.
+1. Create an empty time series object and put it in the payload with the key "timeseries".  The start time is optional, and isn't really used in this example.
+1. Fill the time series under the "timeseries" key with timestamps from a signal simulation.  `sig_mean` specifies the average number of events to be generated in each trial.  `sig_t0` indicates how the module will find its burst start time:  here, the value is a tuple, which means the module will read the burst start time from the field `data['truth']['dets']['SNOP']['true_t']` (which is where `gen.TrueTimes` will put it without asking you).
+1. Add a uniform background using a flat background generator.  This will just append the events to the time series (n.b., the timestamps won't be sorted), with a rate of 1 per second.  `tmin` and `tmax` give the start and stop times of the uniform distribution.  Note that `tmin` specifies a time before the true burst time specified for `gen.TrueTimes`.
+1. Write the detector label into the payload so the data is identified properly to subsequent analysis code.
+
+
