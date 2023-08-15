@@ -4,7 +4,7 @@ This page contains information on how to get started running (and later developi
 
 snewpdag had its initial development in python 3.8.2.
 
-It's recommended to use a virtual environment.  [pyenv](https://github.com/pyenv/pyenv) is pretty handy, and what I've used here. Look at the installation instructions (which can be installed in your local directory, and don't require superuser privileges).
+It's recommended to use a virtual environment.  [pyenv](https://github.com/pyenv/pyenv) is pretty handy, and what I've used here. Look at the installation instructions (which can be installed in your local directory, and don't require superuser privileges).  It's also helpful to add the [pyenv-virtualenv](https://github.com/pyenv/pyenv-virtualenv) plugin, as we use it in the instructions below.
 
 (Here is an older [primer on python virtual environments](https://realpython.com/python-virtual-environments-a-primer/) for information on virtual environments.)
 
